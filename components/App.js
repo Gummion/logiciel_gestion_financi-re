@@ -9,13 +9,15 @@ import Money from './Money';
 import Budget from './Budget';
 import Company from './Company';
 import SettingsPage from './Settings';
-import * as Forms from './forms';
-const NAV = [['accueil', 'Accueil', House], ['projets', 'Projets', Layers], ['argent', 'Argent', Wallet], ['budget', 'Budget', ChartPie], ['entreprise', 'Entreprise', Building2]];
+import * as Base from './forms';
+import { loanForm, loanPay } from './Entities';
+const Forms = { ...Base, loanForm, loanPay };
+const NAV = [['accueil', 'Accueil', House], ['projets', 'Projets', Layers], ['argent', 'Argent', Wallet], ['budget', 'Budget', ChartPie], ['entreprise', 'Entités', Building2]];
 const PAGES = { accueil: Home, projets: Projects, argent: Money, budget: Budget, entreprise: Company, reglages: SettingsPage };
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, write = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 // Hors connexion : seulement des noms, jamais de solde ni de montant
 const lite = S => ({ me: { id: S.me.id, name: S.me.name, role: S.me.role }, cfg: { entities: S.cfg.entities.filter(e => !e.hidden).map(e => ({ id: e.id, name: e.name, regime: e.regime })), rules: { fx: S.cfg.rules.fx, million: S.cfg.rules.million } }, settings: { fields: S.settings.fields || [] }, nodes: S.nodes.map(({ id, name, parent, entity, kind, status, color, archived }) => ({ id, name, parent, entity, kind, status, color, archived })), accounts: S.accounts.filter(a => !a.hidden).map(({ id, name, type, cur, entity, alias, archived }) => ({ id, name, type, cur, entity, alias, archived, opening: 0 })), cats: S.cats });
-const blank = { txs: [], waiting: [], invoices: [], budgets: [], plans: [], obligations: [], tasks: [], closings: [], ods: [], journal: [], locks: {}, users: [], offline: true };
+const blank = { loans: [], recons: [], checks: [], txs: [], waiting: [], invoices: [], budgets: [], plans: [], obligations: [], tasks: [], closings: [], ods: [], journal: [], locks: {}, users: [], offline: true };
 export default function App() {
   const [S, setS] = useState(null), [err, setErr] = useState(''), [path, setPath] = useState('accueil'), [sheet, setSheet] = useState(null), [msg, setMsg] = useState(null), [queued, setQueued] = useState(0), timer = useRef(), live = useRef(null);
   const toast = useCallback((text, act) => { setMsg({ text, act }); clearTimeout(timer.current); timer.current = setTimeout(() => setMsg(null), act ? 8000 : 3800); }, []);

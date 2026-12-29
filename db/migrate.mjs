@@ -1,8 +1,13 @@
-// Lancé avant chaque construction : installe la base si elle est vide, sinon ne touche à rien.
-import { readFileSync } from 'node:fs';
+// Lancé avant chaque construction : applique une seule fois chaque fichier numéroté de db/.
+import { readFileSync, readdirSync } from 'node:fs';
 import pg from 'pg';
 const url = process.env.DATABASE_URL || process.env.POSTGRES_URL;
 if (!url) { console.log('Base non reliée : DATABASE_URL absente, installation sautée.'); process.exit(0); }
-const neon = /neon\.tech/.test(url), c = new pg.Client({ connectionString: url.replace(/([?&])sslmode=[^&]*&?/, '$1').replace(/[?&]$/, ''), ssl: neon ? { rejectUnauthorized: true } : undefined });
+const c = new pg.Client({ connectionString: url.replace(/([?&])sslmode=[^&]*&?/, '$1').replace(/[?&]$/, ''), ssl: /neon\.tech/.test(url) ? { rejectUnauthorized: true } : undefined });
 await c.connect();
-try { await c.query('begin'); await c.query('select pg_advisory_xact_lock(4710)'); const { rows: [r] } = await c.query("select to_regclass('public.users') t"); if (r.t) console.log('Base déjà installée.'); else { for (const f of ['schema.sql', 'seed.sql']) await c.query(readFileSync(new URL(f, import.meta.url), 'utf8')); console.log('Base installée.'); } await c.query('commit'); } catch (e) { await c.query('rollback'); throw e; } finally { await c.end(); }
+try {
+  await c.query('begin'); await c.query('select pg_advisory_xact_lock(4710)'); await c.query('create table if not exists migrations (name text primary key, at timestamptz not null default now())');
+  const done = new Set((await c.query('select name from migrations')).rows.map(r => r.name)), dir = new URL('.', import.meta.url); let n = 0;
+  for (const f of readdirSync(dir).filter(f => /^\d{3}-.*\.sql$/.test(f)).sort()) if (!done.has(f)) { await c.query(readFileSync(new URL(f, dir), 'utf8')); await c.query('insert into migrations (name) values ($1)', [f]); n++; }
+  await c.query('commit'); console.log(n ? `Base mise à jour : ${n} étape(s).` : 'Base déjà à jour.');
+} catch (e) { await c.query('rollback'); throw e; } finally { await c.end(); }
