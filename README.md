@@ -4,7 +4,7 @@ Application Next.js et PostgreSQL (Neon) : projets, budgets, argent, obligations
 
 ## Installer
 
-1. Créer une base et exécuter `db/schema.sql`, puis `db/seed.sql`.
+1. Créer une base vide : `npm run build` installe `db/schema.sql` et `db/seed.sql` au premier lancement.
 2. Variables : `DATABASE_URL` (obligatoire), `CRON_SECRET`, `RESEND_API_KEY` et `MAIL_FROM` (rappels par email, facultatifs).
 3. `npm install && npm run build && npm start`
 
