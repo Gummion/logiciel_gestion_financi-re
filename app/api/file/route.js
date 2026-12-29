@@ -1,0 +1,4 @@
+import { route } from '@/server/auth';
+import { q, Refus } from '@/server/db';
+const kind = b => b[0] === 0xff && b[1] === 0xd8 ? 'image/jpeg' : b.subarray(1, 4).toString() === 'PNG' ? 'image/png' : b.subarray(0, 4).toString() === '%PDF' ? 'application/pdf' : b.subarray(8, 12).toString() === 'WEBP' ? 'image/webp' : null;
+export const POST = route(async (req, user) => { const f = (await req.formData()).get('file'); if (!f || typeof f === 'string') throw new Refus('Choisis un fichier.'); if (f.size > 4e6) throw new Refus('Fichier trop lourd : 4 Mo au maximum.', 413); const b = Buffer.from(await f.arrayBuffer()), m = kind(b); if (!m) throw new Refus('Envoie une photo ou un PDF.', 415); const [r] = await q('insert into files (name, mime, size, data, created_by) values ($1,$2,$3,$4,$5) returning id', [String(f.name || 'fichier').slice(0, 120), m, b.length, b, user.id]); return { id: r.id }; }, { write: true });
