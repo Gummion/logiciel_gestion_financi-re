@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { House, Layers, Wallet, ChartPie, Building2, Plus, Settings, LogOut, Menu } from 'lucide-react';
+import { House, Layers, Wallet, ChartPie, Building2, Plus, Settings, LogOut, Menu, Search } from 'lucide-react';
 import * as C from '@/lib/core';
 import { Ctx, Sheet } from './ui';
 import Home from './Home';
@@ -12,7 +12,8 @@ import SettingsPage from './Settings';
 import { Logo, Mark } from './Logo';
 import * as Base from './forms';
 import { loanForm, loanPay } from './Entities';
-const Forms = { ...Base, loanForm, loanPay };
+import { ask } from './Ask';
+const Forms = { ...Base, loanForm, loanPay, ask };
 const NAV = [['accueil', 'Accueil', House], ['projets', 'Projets', Layers], ['argent', 'Argent', Wallet], ['budget', 'Budget', ChartPie], ['entreprise', 'Entités', Building2]];
 const PAGES = { accueil: Home, projets: Projects, argent: Money, budget: Budget, entreprise: Company, reglages: SettingsPage };
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, write = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch {} };
@@ -30,11 +31,12 @@ export default function App() {
   useEffect(() => { const h = () => { setPath(decodeURIComponent(location.hash.slice(1)) || 'accueil'); scrollTo(0, 0); }, on = () => load().then(flush); let last = Date.now(); const vis = () => { if (!document.hidden && Date.now() - last > 60000) { last = Date.now(); load(); } }; h(); load().then(flush); addEventListener('hashchange', h); addEventListener('online', on); document.addEventListener('visibilitychange', vis); if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {}); return () => { removeEventListener('hashchange', h); removeEventListener('online', on); document.removeEventListener('visibilitychange', vis); }; }, [load, flush]);
   const go = useCallback(p => { location.hash = p; }, []), open = useCallback((type, data) => setSheet({ type, data: data || {}, k: Math.random() }), []), close = useCallback(() => setSheet(null), []);
   const logout = async () => { if (queued) return toast('Des dépenses attendent internet. Reconnecte-toi au réseau avant de sortir.'); await fetch('/api/logout', { method: 'POST' }).catch(() => {}); write('gf_lite', null); location.replace('/connexion'); };
+  useEffect(() => { const k = e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); live.current && setSheet(s => s ? s : { type: 'ask', data: {}, k: Math.random() }); } }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, []);
   const ctx = useMemo(() => ({ S, run, open, close, go, toast, path, load, logout }), [S, run, path, queued]);
   if (!S) return <div className="load"><Mark size={56} /><p>{err || 'Ouverture…'}</p>{err && <button onClick={load}>Réessayer</button>}</div>;
   const [root, ...rest] = path.split('/'), nav = S.me.role === 'manager' ? NAV.filter(n => ['accueil', 'projets', 'argent'].includes(n[0])) : NAV, page = nav.some(n => n[0] === root) || root === 'reglages' ? root : 'accueil', P = PAGES[page], F = sheet && Forms[sheet.type];
   const tab = ([k, l, I]) => <button key={k} className={page === k ? 'on' : ''} aria-current={page === k ? 'page' : undefined} onClick={() => go(k)}><I size={21} />{l}</button>;
-  return <Ctx.Provider value={ctx}><div className="shell"><nav className="side" aria-label="Menu"><div className="logo"><Logo /></div>{S.me.role !== 'accountant' && <button className="pri" onClick={() => open('op')}><Plus size={20} />Ajouter</button>}{nav.map(tab)}<span className="sp" />{tab(['reglages', 'Réglages', Settings])}<button onClick={logout}><LogOut size={21} />Sortir</button></nav>
+  return <Ctx.Provider value={ctx}><div className="shell"><nav className="side" aria-label="Menu"><div className="logo"><Logo /></div>{S.me.role !== 'accountant' && <button className="pri" onClick={() => open('op')}><Plus size={20} />Ajouter</button>}<button onClick={() => open('ask')}><Search size={21} />Chercher</button>{nav.map(tab)}<span className="sp" />{tab(['reglages', 'Réglages', Settings])}<button onClick={logout}><LogOut size={21} />Sortir</button></nav>
     <main className="page">{S.offline && <p className="box">Hors connexion. Tu peux noter une dépense, elle partira au retour d’internet.</p>}{queued > 0 && <p className="box">{queued} opération{queued > 1 ? 's' : ''} en attente d’internet. <button onClick={flush}>Envoyer</button></p>}<P sub={rest} /></main></div>
     <nav className="tabs" aria-label="Menu du bas">{S.me.role === 'manager' ? <>{tab(NAV[0])}{tab(NAV[1])}</> : <>{tab(NAV[0])}{tab(NAV[1])}</>}{S.me.role === 'accountant' ? <span /> : <button className="pri" aria-label="Ajouter" onClick={() => open('op')}><Plus size={26} /></button>}{tab(S.me.role === 'accountant' ? NAV[4] : NAV[2])}<button className={['budget', 'entreprise', 'reglages'].includes(page) ? 'on' : ''} onClick={() => open('menu')}><Menu size={21} />Plus</button></nav>
     {sheet && (sheet.type === 'menu' ? <Sheet title="Menu" close={close}><div>{[...nav.slice(3), ...(S.me.role === 'accountant' ? [NAV[2]] : []), ['reglages', 'Réglages', Settings]].filter((x, i, a) => a.indexOf(x) === i).map(([k, l, I]) => <button type="button" className="li k" key={k} onClick={() => { close(); go(k); }}><I size={21} /><span className="t">{l}</span></button>)}<button type="button" className="li k" onClick={logout}><LogOut size={21} /><span className="t">Sortir</span></button></div></Sheet> : F && <F key={sheet.k} data={sheet.data} />)}
