@@ -21,10 +21,10 @@ import { checksSheet } from './Home';
 import { charges, due, whatdo, match } from './Future';
 import { fund } from './Funding';
 import { profile, docMark } from './Desk';
-import { past, settle, pastItem, lender } from './Past';
+import { past, settle, pastItem, lender, gapWhy } from './Past';
 import { change } from '@/lib/past';
 import { effect, matches } from '@/lib/future';
-const Forms = { ...Base, loanForm, loanPay, ask, goal, goalMove, lend, lendBack, lendEdit, opView, opVoid, checks: checksSheet, charges, due, whatdo, match, fund, profile, docMark, past, settle, pastItem, lender };
+const Forms = { ...Base, loanForm, loanPay, ask, goal, goalMove, lend, lendBack, lendEdit, opView, opVoid, checks: checksSheet, charges, due, whatdo, match, fund, profile, docMark, past, settle, pastItem, lender, gapWhy };
 const NAV = [['accueil', 'Accueil', House], ['argent', 'Argent', Wallet], ['objectifs', 'Objectifs', Target], ['projets', 'Projets', Layers], ['prets', 'Qui doit à qui', HandCoins], ['resume', 'Résumé', ChartPie], ['papiers', 'Papiers', FolderOpen], ['entreprise', 'Mes activités', Building2], ['historique', 'Historique', HistoryIcon]];
 const PAGES = { accueil: Home, projets: Projects, argent: Money, objectifs: Goals, prets: Lends, resume: Resume, papiers: Papers, entreprise: Company, historique: History, reglages: SettingsPage };
 // Anciennes adresses : elles mènent toujours au bon endroit
