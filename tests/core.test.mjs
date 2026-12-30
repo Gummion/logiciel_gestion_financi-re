@@ -1,4 +1,4 @@
-import * as C from '../lib/core.js';import { projectStats, budgetActual, canPay, reserved } from '../lib/projects.js';import assert from 'node:assert';
+import * as C from '../lib/core.js';import { projectStats, budgetActual, canPay, reserved } from '../lib/projects.js';import { forecast, openDues } from '../lib/future.js';import assert from 'node:assert';
 const S={now:new Date(2027,10,15),cfg:{taxFrom:'2027-01-01',entities:[{id:'co',name:'Gummion',regime:'reel',ibsRate:19,capital:100000,casnos:true},{id:'ae',name:'AE',regime:'ifu'},{id:'me',name:'Perso',regime:'perso'}],activities:[{id:'gum',name:'Gummion',entity:'co'},{id:'wg',name:'DZ White G',alias:'whiteg',entity:'co'},{id:'mm',name:'Mentimed',entity:'ae'},{id:'gd',name:'Guide marque parapharmaceutique',alias:'parapharma ebook',entity:'co'}]},
 accounts:[{id:'ccp',name:'CCP',type:'ccp',cur:'DZD',entity:'me',opening:50000,openingDate:'2026-06-01'},{id:'bna',name:'BNA Gummion',type:'bank',cur:'DZD',entity:'co',opening:1000000,openingDate:'2026-06-01'},{id:'sgd',name:'Société Générale dinars',alias:'sg sga',type:'bank',cur:'DZD',entity:'me',opening:0},{id:'sge',name:'Société Générale devises',alias:'sg sga euro',type:'bank',cur:'EUR',entity:'co',opening:1000,openingRate:150,openingDate:'2026-06-01'},{id:'cash',name:'Caisse espèces',alias:'cash',type:'cash',cur:'DZD',entity:'co',opening:0}],
 txs:[],invoices:[],ods:[],closings:[{id:'x',entity:'co',year:2026,s30:0,s31:40000,s35:10000}],plans:[],tasks:[]};
@@ -41,7 +41,7 @@ r=q('1,5 million machine');assert(r.amount==1500000&&r.cat=='i215');
 r=q('dépôt 30000 sur ccp');assert(r.type=='transfer'&&r.accountId=='cash'&&r.toId=='ccp');
 r=q('salaire ouvrier 25.000 bna');assert(r.amount==25000&&r.cat=='c631');
 S.plans.push({id:'p',label:'Loyer',dir:'out',amount:45000,accountId:'bna',entity:'co',cat:'c613',freq:'month',start:'2027-10-31',doneUntil:'2027-10-31'});
-const f=C.forecast(S,6);console.log(f.start,f.rows.map(x=>[x.k,x.in,x.out,x.bal]));assert(f.rows[0].items.some(i=>i.label=='Loyer'));
+const f=forecast(S,6);console.log(f.start,f.rows.map(x=>[x.k,x.in,x.out,x.bal]));assert(f.rows[0].items.some(i=>i.label=='Loyer'));
 console.log(C.openTasks(S,120).map(t=>t.date+' '+t.title+' '+t.amount).join('\n'));
 console.log('TOUT OK');
 // Projets : partage, seuil, budget
