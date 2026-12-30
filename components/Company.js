@@ -6,7 +6,7 @@ import * as Docs from '@/lib/docs';
 import { taxItems } from '@/lib/alerts';
 import { Entities } from './Entities';
 import { useApp, da, round, n0, fd, Chips, Check, EntSelect, today, saveBlob, Meter } from './ui';
-export default function Company({ sub }) { return <><h1>Mes activités</h1><Entities sub={sub[0] === 'entites' ? sub.slice(1) : sub} /></>; }
+export default function Company({ sub }) { const { go } = useApp(); return <><div><button className="txt" onClick={() => go('projets')}>Projets</button></div><h1>Mes activités</h1><Entities sub={sub[0] === 'entites' ? sub.slice(1) : sub} /></>; }
 const FUT = /^(prevision|projets|obligations|groupe|tresoprev|previsionnel|tcrprev|bilanprev|tftprev|modele3|financement|scenarios|seuil|ventesprev|impotsprev|hypotheses|dossierbanque|verdicts|ficheprojet|coutrevient|relevetiers|calendrier|echeancier)$/;
 const ST = { late: 'En retard', todo: 'À faire', check: 'À vérifier', ok: 'En règle', na: 'Non concerné' };
 export function Obligations() {
