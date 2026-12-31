@@ -1,0 +1,14 @@
+-- Pièces : chaque papier est une fiche, reliée à un ou plusieurs mouvements avec le montant qu'il prouve.
+create table pieces (id text primary key, sha text not null default '', page int not null default 0, turn int not null default 0 check (turn in (0,90,180,270)), files jsonb not null default '[]', kind text not null default 'autre', title text not null default '', party text not null default '', date date, amount numeric(16,2), cur text not null default 'DZD', ref text not null default '', entity_id text references entities, state text not null default 'new' check (state in ('new','keep')), note text not null default '', text text not null default '', created_by uuid references users, created_at timestamptz not null default now());
+create index on pieces (sha, page);
+-- 'maybe' : proposé, ne prouve rien. 'yes' : confirmé par une personne. 'no' : refusé, plus jamais proposé.
+create table piece_ops (id text primary key, piece_id text not null references pieces, op_id text not null references ops, amount numeric(16,2) not null default 0 check (amount >= 0), state text not null check (state in ('maybe','yes','no')), why text not null default '', created_by uuid references users, at timestamptz not null default now(), unique (piece_id, op_id));
+-- Une dépense divisée : le mouvement de la banque reste entier, les lignes disent à quoi il a servi. Un montant négatif va dans l'autre sens (livraison retenue sur une vente).
+create table op_lines (id text primary key, op_id text not null references ops, pos int not null, entity_id text not null references entities, category_id text references categories, label text not null default '', amount numeric(16,2) not null check (amount <> 0), tva_rate numeric(5,2) not null default 0, party text not null default '', node_id text references nodes, note text not null default '', day date, created_by uuid references users, created_at timestamptz not null default now());
+create index on op_lines (op_id);
+alter table ops add column note text not null default '', add column noproof boolean not null default false, add column bank text not null default ''; -- bank : le texte de la banque, gardé quand on renomme
+-- Carnet : un numéro de compte, un nom
+create table contacts (num text primary key, name text not null, created_by uuid references users, at timestamptz not null default now());
+-- Défaire : l'état exact d'avant, pour remettre lignes, poche et preuve ensemble
+create table undos (id text primary key, data jsonb not null, created_by uuid references users, at timestamptz not null default now(), done_at timestamptz);
+insert into categories (id, acc, label, dir, grp, kw, pos) values ('k467', '467', 'Reçu, à qualifier avec le comptable', 'in', 'Financement', '', 25), ('o467', '467', 'Payé pour quelqu’un, à me rendre', 'out', 'Financement', '', 56) on conflict (id) do nothing;
