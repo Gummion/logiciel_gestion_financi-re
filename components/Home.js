@@ -6,6 +6,7 @@ import { nodeName, node } from '@/lib/projects';
 import { alerts } from '@/lib/alerts';
 import { insights } from '@/lib/smart';
 import { checks, money } from '@/lib/summary';
+import { Resume } from './Retraits';
 import { AskBar } from './Ask';
 import { Cockpit, topTodo, CtlRow } from './Pilot';
 import { AskMonth, UpRow, scopes } from './Future';
@@ -33,6 +34,7 @@ export default function Home() {
   return <><div className="stack"><h1>{h < 5 || h >= 18 ? 'Bonsoir' : 'Bonjour'} {S.me.name.split(' ')[0]}</h1><AskBar /></div>
     {boss && !S.offline && (!some && own ? <section className="band mint"><div className="stack s"><h1>Combien as-tu aujourd’hui ?</h1><p>Écris ce qu’il y a sur ton CCP, tes banques et en espèces. Une minute suffit, et tout le reste peut commencer.</p></div><div><button className="pri" onClick={() => go('argent/depart')}>Écrire mes soldes</button></div></section> : some && <Cockpit />)}
     <div className="home"><div className="stack l">
+    {on && <Resume />}
     {S.me.role !== 'accountant' && <nav className="quick" aria-label="Noter vite"><button onClick={() => open('op', { type: 'out' })}><ArrowUpRight size={21} />Dépense</button><button onClick={() => open('op', { type: 'in' })}><ArrowDownLeft size={21} />Entrée</button><button onClick={() => cam.current.click()}><Camera size={21} />Reçu</button>{own && <button onClick={() => open('many')}><ListPlus size={21} />Plusieurs</button>}<input ref={cam} type="file" accept="image/*,application/pdf" hidden onChange={shot} /></nav>}
     {n > 0 && <section><div className="bar"><h2>À faire</h2><span className="sp" />{n > 3 && <button className="txt" onClick={() => setAll(!all)}>{all ? 'Réduire' : `Voir les ${n}`}</button>}</div>{todo.slice(0, all ? 40 : 3).map((x, i) => x.alert ? <Alert a={x.alert} key={i} /> : <CtlRow x={x} key={i} />)}{tips.slice(0, all ? 8 : Math.max(0, 3 - todo.length)).map(x => <TipRow x={x} key={x.k} hide={() => hide(x.k)} />)}</section>}
     {on && !n && own && <button className="state" onClick={() => go('analyse/juste')}><Ok size={18} /><span className="g">Rien d’urgent, rien de faux</span><b>Voir</b></button>}

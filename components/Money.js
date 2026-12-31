@@ -7,7 +7,8 @@ import { useApp, da, round, n0, sym, fd, Chips, FREQ, NodeSelect, AccSelect, Cat
 import { needsReceipt } from '@/lib/controls';
 import { OpRow } from './Home';
 import Start from './Start';
-import { Sort, Cash } from './Proof';
+import { Sort } from './Proof';
+import { Withdrawals, Withdrawal } from './Retraits';
 import Import from './Import';
 import { Account, Origin } from './Trace';
 import { Ahead, Upcoming, Say } from './Future';
@@ -18,7 +19,7 @@ export default function Money({ sub }) {
   if (tab === 'depart' && boss) return <Start />;
   if (tab === 'avenir' && S.me.role !== 'manager') return <Ahead sub={sub.slice(1)} key={sub[1]} />;
   if (tab === 'compte') return <Account id={sub[1]} key={sub[1]} />; if (tab === 'origine' && S.me.role !== 'manager') return <Origin id={sub[1]} key={sub[1]} />; if (tab === 'import' && boss) return <><div><button className="txt" onClick={() => go('argent/comptes')}><ArrowLeft size={17} />Comptes</button></div><Import /></>;
-  if (tab === 'especes' && boss) return <Cash id={sub[1]} />;
+  if (tab === 'retraits' || tab === 'especes') return sub[1] === 'un' && S.me.role === 'owner' ? <Withdrawal id={sub[2]} /> : <Withdrawals entity={sub[1]} key={sub[1]} />;
   const nIn = S.txs.filter(t => t.status === 'inbox').length, nW = S.waiting.filter(t => t.status === 'pending').length, tabs = [['operations', 'Mouvements'], ...(S.me.role !== 'manager' ? [['comptes', 'Comptes']] : [])], main = ['classer', 'attente'].includes(tab) ? 'operations' : tab, E = S.cfg.entities.filter(e => !e.hidden && !e.archived);
   return <><div className="mhead"><h1>Argent</h1><Chips items={tabs} value={main} set={v => go('argent/' + v)} /></div>
     {main === 'operations' && tab === 'operations' && nIn > 0 && <button className="state yel" onClick={() => go('argent/classer')}><CircleAlert size={18} /><span className="g">{nIn} opération{nIn > 1 ? 's' : ''} à ranger</span><b>Ranger</b></button>}{main === 'operations' && tab === 'operations' && nW > 0 && <button className="state yel" onClick={() => go('argent/attente')}><CircleAlert size={18} /><span className="g">{nW} dépense{nW > 1 ? 's' : ''} à accepter</span><b>Voir</b></button>}
