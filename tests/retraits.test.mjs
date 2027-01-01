@@ -12,3 +12,9 @@ test('un rangement qui contredit la réponse est signalé', async () => {
   const { clash } = await import('../lib/clair.js');
   assert.match(clash('', ['k101']), /capital/); assert.match(clash('', ['v706']), /On ne sait pas/); assert.match(clash('', ['w471i']), /bon endroit/); assert.equal(clash('', ['v706'], false), ''); assert.match(clash('', ['k101'], false), /capital/); assert.equal(clash('pub', ['k419']), ''); assert.equal(clash('pret', ['k164', 'k467']), ''); assert.match(clash('pret', ['a75']), /Tu as répondu/); assert.match(clash('part', ['k164']), /Laisse/); assert.equal(clash('plus', ['k467']), ''); assert.match(clash('idk', ['k164']), /On ne sait pas/);
 });
+
+test('l’argent à qualifier n’est jamais proposé au dirigeant', async () => {
+  const { onHold } = await import('../lib/projects.js');
+  const S = { cfg: { entities: [{ id: 'g', regime: 'reel' }] }, accounts: [], txs: [{ entity: 'g', type: 'in', cat: 'k467', amount: 1000, rate: 1, status: 'ok' }, { entity: 'g', type: 'out', cat: 'o467', amount: 200, rate: 1, status: 'ok' }, { entity: 'g', type: 'in', cat: 'v701', amount: 500, rate: 1, status: 'ok' }] };
+  assert.equal(onHold(S, 'g'), 800);
+});
