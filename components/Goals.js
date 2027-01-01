@@ -5,6 +5,7 @@ import * as C from '@/lib/core';
 import { canPay } from '@/lib/projects';
 import { useApp, Sheet, Field, Chips, AccSelect, EntSelect, NodeSelect, Meter, da, round, fd, today, toNum, n0, sym } from './ui';
 import { BudgetMonth } from './Pilot';
+import { EnvMonth, EnvLater } from './Env';
 import { lendTitle } from './Lends';
 const cur = (S, g) => (C.accById(S, g.account) || {}).cur;
 export const goalLine = (S, g, s) => s.done ? 'C’est atteint' : g.kind === 'save' && s.per ? `Mets ${da(s.per, cur(S, g))} par mois pour y être ${g.due ? 'le ' + fd(g.due) : ''}` : s.per ? `Il faut ${da(s.per, cur(S, g))} par mois jusqu’au ${fd(g.due)}` : `Encore ${da(s.left, cur(S, g))}`;
@@ -14,7 +15,7 @@ export function GoalCard({ g, small }) {
   return <article className={'goal ' + g.color}><div><h3>{g.name}</h3><p>{{ save: 'Mettre de côté sur ' + ((C.accById(S, g.account) || {}).name || ''), earn: 'Faire entrer' + (g.node ? ' avec ' + (S.nodes.find(n => n.id === g.node) || {}).name : ''), repay: 'Rembourser' }[g.kind]}</p></div><p className="big">{da(s.v, c)}<small> sur {da(g.amount, c)}</small></p><Meter part={s.part} /><p><b>{goalLine(S, g, s)}.</b> {!s.done && g.due && (lt ? `Tu as ${da(s.late, c)} de retard sur ton rythme.` : 'Tu es dans les temps.')}</p>{boss && <div className="bar">{g.kind === 'save' && !s.done && <button className="pri" onClick={() => open('goalMove', { g, dir: 1, amount: s.per ? Math.min(s.per, s.left) : '' })}>Mettre de côté</button>}{g.kind === 'save' && s.v > 0 && <button onClick={() => open('goalMove', { g, dir: -1 })}>Reprendre</button>}{g.kind === 'repay' && !s.done && <button className="pri" onClick={() => open('lendBack', { l: S.lends.find(x => x.id === g.lend) })}>Rendre</button>}{s.done && <button className="pri" onClick={() => run('goal.close', { id: g.id, done: true }, 'Bravo, c’est atteint').catch(e => toast(e.message))}>Classer comme atteint</button>}<button onClick={() => open('goal', g)}>Modifier</button></div>}</article>;
 }
 export default function Goals({ sub }) {
-  const { go } = useApp(), tab = sub[0] || 'mois'; return <><h1>Budget</h1><Chips items={[['mois', 'Budget du mois'], ['objectifs', 'Objectifs'], ['payer', 'Me payer']]} value={tab} set={v => go('budget' + (v === 'mois' ? '' : '/' + v))} />{tab === 'objectifs' ? <List /> : tab === 'payer' ? <Pay /> : <BudgetMonth />}</>;
+  const { S, go } = useApp(), tab = sub[0] || 'mois'; return <><h1>Budget</h1><Chips items={[['mois', 'Ce mois'], ['plus-tard', 'Plus tard'], ['payer', 'Me payer'], ...(S.budgets.some(b => !b.node) ? [['limites', 'Anciennes limites']] : [])]} value={tab} set={v => go('budget' + (v === 'mois' ? '' : '/' + v))} />{tab === 'plus-tard' ? <><EnvLater />{S.goals.some(g => !g.archived) && <section className="stack"><h2>Tes objectifs</h2><List /></section>}</> : tab === 'payer' ? <Pay /> : tab === 'limites' ? <BudgetMonth /> : <EnvMonth />}</>;
 }
 function List() {
   const { S, open } = useApp(), boss = S.me.role === 'owner', G = S.goals.filter(g => !g.archived), on = G.filter(g => !g.doneAt).sort((a, b) => (a.due || '9') < (b.due || '9') ? -1 : 1), done = G.filter(g => g.doneAt), side = {}; on.filter(g => g.kind === 'save').forEach(g => side[g.account] = C.setAside(S, g.account));
