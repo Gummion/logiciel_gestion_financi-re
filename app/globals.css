@@ -133,3 +133,5 @@ button{white-space:normal;line-height:1.22;padding-block:7px;max-width:100%}.chi
 @media(max-width:460px){.li{gap:10px}.li .g{flex-basis:110px}.li .v{font-size:.95em}.li .ic{width:40px;height:40px}}
 @media(max-width:860px){.home .li .g{flex:1 1 0;min-width:0;overflow:hidden}.home .li .v{flex:none}.tag{white-space:normal;max-width:100%}}
 @media(max-width:460px){.stfoot .bar{flex-wrap:wrap}.stfoot .bar>div:first-child{flex:1 1 100%;display:flex;align-items:baseline;gap:10px}.stfoot .pri{flex:1 1 auto}}
+.pick{justify-content:flex-start;text-align:left;white-space:normal;width:100%;min-height:52px;border-radius:16px;padding:12px 16px;border:2px solid transparent}.pick.on{border-color:var(--ink)}.ask9{display:flex;gap:8px;align-items:flex-start;border-bottom:1px solid var(--line);padding:12px 0}.ask9 label{flex:1;min-width:0;display:flex;gap:12px;align-items:flex-start;font-weight:500;overflow-wrap:anywhere}.ask9 input{flex:none;width:22px;height:22px;margin-top:2px}
+@media(max-width:860px){.foot2 .pri{flex:1 1 100%}}
